@@ -1,0 +1,46 @@
+# Builds ElvUI_Absorbs-<tag>.zip (with the folder named ElvUI_Absorbs, so WoW
+# loads it) and attaches it to the GitHub release for that tag.
+#
+# Release by pushing a tag that matches the TOC version, e.g. "v1.0.0" for
+# "## Version: 1.0.0", or by publishing a release with that tag on GitHub.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches the TOC version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! grep -q "^## Version: ${version}\s*$" ElvUI_Absorbs.toc; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match '## Version:' in ElvUI_Absorbs.toc"
+            exit 1
+          fi
+
+      - name: Build zip
+        run: |
+          mkdir -p build/ElvUI_Absorbs
+          cp -r ElvUI_Absorbs.toc Core.lua Options.lua Libs LICENSE README.md build/ElvUI_Absorbs/
+          cd build
+          zip -r "../ElvUI_Absorbs-${GITHUB_REF_NAME}.zip" ElvUI_Absorbs
+
+      - name: Attach zip to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip="ElvUI_Absorbs-${GITHUB_REF_NAME}.zip"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$zip" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$zip" --title "$GITHUB_REF_NAME" --generate-notes
+          fi
