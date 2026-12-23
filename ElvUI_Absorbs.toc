@@ -2,11 +2,10 @@
 ## Title: |cff1784d1ElvUI|r Absorbs
 ## Notes: Shows absorb shields (Power Word: Shield, Sacred Shield, Divine Aegis, Ice Barrier...) as a white bar on ElvUI unit frames.
 ## Author: Danny
-## Version: 1.0.0
+## Version: 1.0.1
 ## X-License: GPL-2.0-or-later
 ## X-Website: https://github.com/dannyromanodev/ElvUI_Absorbs
 ## RequiredDeps: ElvUI
-## OptionalDeps: ElvUI_OptionsUI
 ## DefaultState: Enabled
 
 Libs\AbsorbsMonitor-1.0\AbsorbsMonitor-1.0.xml

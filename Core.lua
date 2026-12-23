@@ -461,7 +461,14 @@ function EA:Initialize()
 		EA:UpdateTextures()
 	end)
 
-	LibStub("LibElvUIPlugin-1.0"):RegisterPlugin(addonName, EA.InsertOptions)
+	-- ElvUI builds every plugin's options in one loop with no error
+	-- protection, so an error here must not stop the other plugins' menus.
+	LibStub("LibElvUIPlugin-1.0"):RegisterPlugin(addonName, function()
+		local ok, err = pcall(EA.InsertOptions)
+		if not ok then
+			geterrorhandler()(err)
+		end
+	end)
 
 	-- Pick up any frame ElvUI configured before this module initialized.
 	self:UpdateAll()
